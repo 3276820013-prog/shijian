@@ -1168,10 +1168,10 @@ function closeCard(){
 }
 function playClip(){
   return new Promise(resolve=>{
-    let closed=false, timer;
+    let closed=false, timer, startTimer, started=false;
     function finish(){
       if(closed)return;
-      closed=true;clearTimeout(timer);
+      closed=true;clearTimeout(timer);clearTimeout(startTimer);
       finishClip=null;
       video.onplaying=video.onended=video.onerror=video.ontimeupdate=video.onwaiting=video.onpause=null;
       movie.onclick=null;
@@ -1180,10 +1180,7 @@ function playClip(){
       $('播放提示').textContent='';
       resolve();
     }
-    function timeout(ms=15000){
-      clearTimeout(timer);
-      timer=setTimeout(finish,ms);
-    }
+    function timeout(ms=15000){clearTimeout(timer);timer=setTimeout(finish,ms)}
     async function play(){
       try{
         await video.play();
@@ -1191,8 +1188,8 @@ function playClip(){
         if(closed)return;
         if(error.name!=='NotAllowedError'&&error.name!=='AbortError'){finish();return}
         if(!video.muted){video.muted=true;play();return}
-        // 手机端拦截了自动播放：没有按钮可点，提示可轻点画面，否则稍候直接进语签
-        $('播放提示').textContent='轻点画面播放动画…';
+        // 手机端拦截了自动播放：提示轻点画面，短超时后直接进入语签
+        $('播放提示').textContent='轻点画面继续…';
         timeout(2600);
       }
     }
@@ -1204,10 +1201,12 @@ function playClip(){
     movie.onclick=()=>{if(!closed){video.muted=true;play()}};
     video.onended=finish;
     video.onerror=finish;
-    video.onplaying=()=>{$('播放提示').textContent='';timeout()};
+    video.onplaying=()=>{started=true;$('播放提示').textContent='';timeout()};
     video.ontimeupdate=()=>{if(!video.paused)timeout()};
-    video.onwaiting=()=>{$('播放提示').textContent='正在缓冲…';timeout()};
+    video.onwaiting=()=>{/* 缓冲等待不续超时，避免长时间卡在加载 */};
     video.onpause=()=>{if(!video.ended&&!closed)timeout(30000)};
+    // 兜底：6 秒内始终没能播起来（加载失败/被拦截/网络慢），直接进入语签卡
+    startTimer=setTimeout(()=>{if(!started)finish()},6000);
     timeout();play();
   });
 }
