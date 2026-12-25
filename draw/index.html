@@ -1164,7 +1164,18 @@ function closeCard(){
   toggle(card,false);
   $('语签卡').classList.remove('翻牌');
   root.inert=false;
-  $('查看按钮').focus({preventScroll:true});
+  // 复位舞台：清除灯闪/锁定/金环与名牌高亮，避免返回舞台后残留选中状态
+  lights.forEach(l=>l.classList.remove('闪','锁定','金环'));
+  names.forEach(n=>n.classList.remove('亮'));
+  // 恢复待机层并继续待机播放
+  待机盒.classList.remove('退场');
+  续待机();
+  // 复位按钮组：回到初始待命（抽取按钮显示且可用，结果按钮隐藏）
+  $('抽取按钮').hidden=false;
+  $('抽取按钮').disabled=false;
+  $('三按钮').hidden=true;
+  notify('点击「抽取语签」，开启今日书页奇遇','');
+  $('抽取按钮').focus({preventScroll:true});
 }
 function playClip(){
   return new Promise(resolve=>{
