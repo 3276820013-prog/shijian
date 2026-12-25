@@ -532,17 +532,8 @@ body.展示 .人物名牌{opacity:.95;transform:translate(-50%,0)}
   border:1px solid rgba(229,188,115,.5);
   box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 6px rgba(255,232,190,.06);
 }
-.动画底{
-  width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;
-  color:#f3dfbd;font-size:14px;letter-spacing:.05em;
-}
-.动画名{
-  font-family:"Songti SC","SimSun",serif;font-weight:700;
-  color:#ffe4ad;text-shadow:0 1px 8px rgba(0,0,0,.5);
-}
 @media(max-width:600px){
   .动画框{gap:9px}
-  .动画底{font-size:12px}
 }
 .窗灯{
   background:radial-gradient(ellipse 88% 88% at 50% 56%,
@@ -765,10 +756,6 @@ nav a:hover,nav button:hover{color:white}
 .待机{opacity:0}.待机.就绪{opacity:1}
 .动画视频{max-width:calc((100svh - 130px)*1.7777);max-height:calc(100svh - 130px);width:100%;object-fit:contain}
 .动画框{width:min(95vw,1080px,calc((100svh - 130px)*1.7777))}
-.动画底{font-size:15px;gap:10px}
-.动画名{margin-right:auto}
-.动画底 button{background:#251911c7;color:#ffe9bf;border:1px solid #e5bc7366;border-radius:8px;min-height:42px;padding:4px 15px;font-size:14px}
-.动画底 button:hover{background:#573e29}
 #播放提示{min-height:22px;color:#ffe7be;font-size:14px}
 .弹窗{padding:14px 8px;overscroll-behavior:contain}
 .打印台,.扫码卡{margin:auto}
@@ -817,8 +804,6 @@ nav a:hover,nav button:hover{color:white}
  #打印按钮{display:none}
  .语签卡{padding:6px}
  .扫码卡{padding:18px 12px;gap:10px}
- .动画底{font-size:14px;gap:6px}
- .动画底 button{padding:3px 10px}
  .扫码按钮组 .弹窗按钮{padding:8px 10px;letter-spacing:0}
  .动画框{width:94vw}
  .卡图{max-height:none}
@@ -842,7 +827,6 @@ nav a:hover,nav button:hover{color:white}
  .打印台 .弹窗按钮::before{display:none}
  .动画框{width:min(96vw,calc((100svh - 100px)*1.7777))}
  .动画视频{max-width:100%;max-height:calc(100svh - 100px)}
- .动画底 button{min-height:34px}
  #播放提示{min-height:0}
  .扫码卡{width:min(94vw,680px);display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:14px;padding:16px 20px}
  .码图{grid-row:1/5;grid-column:1;width:min(100%,75svh);align-self:center;justify-self:center}
@@ -863,7 +847,7 @@ nav a:hover,nav button:hover{color:white}
  .扫码按钮组 .弹窗按钮{padding:6px 8px}
  .打印台 .弹窗按钮{letter-spacing:0;font-size:13px;min-width:0;padding:4px}
 }
-@media(max-width:360px){.动画底 button{padding:3px 6px;font-size:13px}.动画底{font-size:13px}.扫码按钮组{gap:6px}.扫码按钮组 .弹窗按钮{font-size:13px;padding:6px}.状态牌{font-size:13px}}
+@media(max-width:360px){.扫码按钮组{gap:6px}.扫码按钮组 .弹窗按钮{font-size:13px;padding:6px}.状态牌{font-size:13px}}
 @media print{#舞台区,.人物动画,.弹窗{display:none!important}}
 </style>
 </head>
@@ -882,7 +866,7 @@ nav a:hover,nav button:hover{color:white}
 
   
   <div class="待机" id="待机" aria-hidden="true">
-    <video class="待机视频" id="待机视频" muted loop playsinline webkit-playsinline preload="none"></video>
+    <video class="待机视频" id="待机视频" muted loop playsinline webkit-playsinline preload="auto"></video>
   </div>
 
   
@@ -914,14 +898,9 @@ nav a:hover,nav button:hover{color:white}
 
 <noscript>请在浏览器中启用 JavaScript 来抽取语签，或<a href="../">直接浏览试读书目</a>。</noscript>
 </div>
-<div class="人物动画" id="人物动画" role="dialog" aria-modal="true" aria-labelledby="动画名" hidden>
+<div class="人物动画" id="人物动画" role="dialog" aria-modal="true" hidden>
  <div class="动画框">
    <video class="动画视频" id="人物视频" playsinline webkit-playsinline preload="none" aria-label="书灵信使动画"></video>
-   <div class="动画底">
-     <span class="动画名" id="动画名">书灵信使</span>
-     <button id="声音">静音</button>
-     <button id="跳过">跳过动画</button>
-   </div>
    <p id="播放提示" role="status"></p>
  </div>
 </div>
@@ -987,7 +966,7 @@ const lights=Array.from(document.querySelectorAll('.窗灯')), names=Array.from(
 const cast=['libai','vangogh','daiyu','luxun'];
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,减少动画?Math.min(ms,60):ms));
 const drawIndex=n=>Math.floor(Math.random()*n);
-let bag=[], current=null, busy=false, finishClip=null, audio=true;
+let bag=[], current=null, busy=false, finishClip=null;
 function 创建浮尘() {
   if (减少动画) return;
 
@@ -1099,9 +1078,6 @@ function closeCard(){
   root.inert=false;
   $('查看按钮').focus({preventScroll:true});
 }
-function soundLabel(){
-  $('声音').textContent=video.muted?'开启声音':'静音';
-}
 function playClip(i){
   return new Promise(resolve=>{
     let closed=false, timer;
@@ -1121,39 +1097,26 @@ function playClip(i){
       timer=setTimeout(finish,ms);
     }
     finishClip=finish;
-    $('动画名').textContent='书灵信使 · '+names[i].textContent;
     $('播放提示').textContent='正在加载动画…';
-    video.muted=!audio;
-    soundLabel();
+    video.muted=true;
     toggle(movie,true);
-    $('跳过').focus({preventScroll:true});
     video.onended=finish;
     video.onerror=finish;
-    video.onplaying=()=>{$('播放提示').textContent='';soundLabel();timeout()};
+    video.onplaying=()=>{$('播放提示').textContent='';timeout()};
     video.ontimeupdate=()=>{if(!video.paused)timeout()};
     video.onwaiting=()=>{$('播放提示').textContent='正在缓冲…';timeout()};
-    video.onpause=()=>{if(!video.ended&&!closed){$('声音').textContent='继续播放';timeout(30000)}};
+    video.onpause=()=>{if(!video.ended&&!closed)timeout(30000)};
     async function play(){
       try{
         await video.play();
       }catch(error){
         if(closed)return;
         if(error.name!=='NotAllowedError'&&error.name!=='AbortError'){finish();return}
-        if(!video.muted){video.muted=true;soundLabel();play();return}
-        $('播放提示').textContent='点「播放动画」继续，也可以跳过动画。';
-        $('声音').textContent='播放动画';
+        if(!video.muted){video.muted=true;play();return}
+        $('播放提示').textContent='动画即将开始，也可稍后再抽。';
         timeout(30000);
       }
     }
-    $('声音').onclick=()=>{
-      if(video.paused){
-        video.muted=!audio;
-        play();
-      }else{
-        video.muted=!video.muted;audio=!video.muted;
-      }
-      soundLabel();
-    };
     timeout();play();
   });
 }
@@ -1198,7 +1161,6 @@ async function draw(){
   busy=false;showCard();
 }
 $('抽取按钮').onclick=$('再抽按钮').onclick=$('卡再抽').onclick=draw;
-$('跳过').onclick=()=>{if(finishClip)finishClip()};
 $('查看按钮').onclick=showCard;
 $('关闭叉').onclick=$('返回按钮').onclick=closeCard;
 $('扫码热区').onclick=$('放大码').onclick=readQR;
@@ -1239,11 +1201,21 @@ if(document.fullscreenEnabled){
   document.addEventListener('fullscreenchange',()=>{control.textContent=document.fullscreenElement?'退出全屏':'全屏展示'});
 }
 if(!减少动画){
-  idle.onplaying=()=>{if(!current)$('待机').classList.add('就绪')};
-  idle.onerror=()=>{$('待机').classList.remove('就绪')};
-  idle.muted=true;idle.src='assets/video/daiji.mp4';
-  const promise=idle.play();
-  if(promise)promise.catch(()=>{$('待机').classList.remove('就绪')});
+  const 待机盒=$('待机');
+  const 显示待机=()=>{if(!current)待机盒.classList.add('就绪')};
+  idle.onloadeddata=显示待机;
+  idle.oncanplay=显示待机;
+  idle.onplaying=显示待机;
+  idle.onerror=()=>{待机盒.classList.remove('就绪')};
+  idle.muted=true;
+  idle.loop=true;
+  idle.src='assets/video/daiji.mp4';
+  const 尝试播放=()=>{
+    const p=idle.play();
+    if(p)p.catch(()=>{/* 自动播放被拦截时保留首帧，不隐藏待机画面 */});
+  };
+  尝试播放();
+  ['touchstart','pointerdown','click'].forEach(ev=>document.addEventListener(ev,尝试播放,{once:true,passive:true}));
 }
 })();
 </script>
