@@ -508,33 +508,6 @@ body.展示 .人物名牌{opacity:.95;transform:translate(-50%,0)}
 }
 #扫码弹窗{z-index:80}
 
-.人物动画{
-  position:fixed;inset:0;z-index:90;
-  display:flex;align-items:center;justify-content:center;
-  padding:18px;
-  background:radial-gradient(ellipse at 50% 42%,rgba(64,36,20,.55),rgba(8,5,4,.94) 70%);
-  backdrop-filter:blur(6px);
-  opacity:0;pointer-events:none;transition:opacity .3s ease;
-}
-.人物动画.显示{opacity:1;pointer-events:auto}
-.人物动画[hidden]{display:none}
-.动画框{
-  width:min(94vw,980px);
-  display:flex;flex-direction:column;align-items:center;gap:12px;
-  transform:translateY(12px) scale(.97);
-  transition:transform .4s var(--基础);
-}
-.人物动画.显示 .动画框{transform:translateY(0) scale(1)}
-.动画视频{
-  display:block;width:100%;max-height:74vh;aspect-ratio:16/9;
-  object-fit:contain;background:#000;
-  border-radius:12px;
-  border:1px solid rgba(229,188,115,.5);
-  box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 6px rgba(255,232,190,.06);
-}
-@media(max-width:600px){
-  .动画框{gap:9px}
-}
 .窗灯{
   background:radial-gradient(ellipse 88% 88% at 50% 56%,
     rgba(255,208,116,.52) 0%, rgba(255,172,74,.58) 45%,
@@ -721,20 +694,46 @@ body.展示 .人物名牌{opacity:.95;transform:translate(-50%,0)}
 .待机{
   position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;
   opacity:1;transition:opacity .45s ease;
+  background:#2a1810;
 }
 .待机.退场{opacity:0}
 body.隐藏 .待机{display:none}
 .待机::before{               
-  content:"";position:absolute;inset:-6%;
+  content:"";position:absolute;inset:-8%;
   background:url("assets/video/daiji_bei.jpg") center/cover no-repeat;
   filter:blur(16px) brightness(.82) saturate(1.05);
+  transform:scale(1.03);
+  animation:待机底呼吸 9s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.待机.就绪::before{animation-play-state:paused}
+@keyframes 待机底呼吸{
+  from{transform:scale(1.02) translate3d(-.6%,-.4%,0)}
+  to{transform:scale(1.1) translate3d(.6%,.6%,0)}
+}
+/* 视频还没就绪（被拦截自动播放/网络慢）时的暖光层，保证手机打开也有动态 */
+.待机::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 44% 32% at 30% 34%,rgba(255,206,122,.34),transparent 70%),
+    radial-gradient(ellipse 38% 28% at 72% 62%,rgba(255,186,98,.28),transparent 70%);
+  opacity:0;will-change:opacity;
+  animation:待机流光 7.5s ease-in-out infinite alternate;
+}
+.待机.就绪::after{animation:none;opacity:0;transition:opacity .8s ease}
+@keyframes 待机流光{
+  0%{opacity:0;transform:translate3d(-2.5%,-1.5%,0) scale(1)}
+  50%{opacity:.9}
+  100%{opacity:.15;transform:translate3d(2.5%,1.8%,0) scale(1.06)}
 }
 .待机视频{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:contain;display:block;
+  opacity:0;transition:opacity .7s ease;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 2.5%,#000 97.5%,transparent 100%);
   mask-image:linear-gradient(to bottom,transparent 0,#000 2.5%,#000 97.5%,transparent 100%);
 }
+.待机.就绪 .待机视频{opacity:1}
 #卡再抽{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2012a8%208%200%201%201-2.3-5.6%22%2F%3E%3Cpath%20d%3D%22M20%204.6V10h-5.2%22%2F%3E%3C%2Fsvg%3E")}
 #读书{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.1%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%206.6C9.8%205.1%207.1%204.5%204%204.5v13.7c3.1%200%205.8.6%208%202.1%202.2-1.5%204.9-2.1%208-2.1V4.5c-3.1%200-5.8.6-8%202.1Z%22%2F%3E%3Cpath%20d%3D%22M12%206.6v13.7%22%2F%3E%3C%2Fsvg%3E")}
 [hidden]{display:none!important}
@@ -753,10 +752,7 @@ nav a:hover,nav button:hover{color:white}
 .状态牌{border:none;font-size:clamp(14px,1vw,18px);text-align:center;max-width:94vw;background:none;padding:0;margin-top:5px;justify-content:center;min-height:24px}
 .状态点{flex:none}
 .控制条{min-height:52px}
-.待机{opacity:0}.待机.就绪{opacity:1}
-.动画视频{max-width:calc((100svh - 130px)*1.7777);max-height:calc(100svh - 130px);width:100%;object-fit:contain}
-.动画框{width:min(95vw,1080px,calc((100svh - 130px)*1.7777))}
-#播放提示{min-height:22px;color:#ffe7be;font-size:14px}
+.待机{opacity:1}
 .弹窗{padding:14px 8px;overscroll-behavior:contain}
 .打印台,.扫码卡{margin:auto}
 .打印台{width:min(96vw,1160px)}
@@ -805,10 +801,8 @@ nav a:hover,nav button:hover{color:white}
  .语签卡{padding:6px}
  .扫码卡{padding:18px 12px;gap:10px}
  .扫码按钮组 .弹窗按钮{padding:8px 10px;letter-spacing:0}
- .动画框{width:94vw}
  .卡图{max-height:none}
  .弹窗{padding:10px 3px}
- .人物动画{padding:4px}
 }
 @media(max-height:550px) and (orientation:landscape){
  #舞台区{display:grid;grid-template-columns:auto minmax(200px,1fr);grid-template-rows:1fr auto 1fr;width:min(95vw,1000px);column-gap:22px}
@@ -825,9 +819,6 @@ nav a:hover,nav button:hover{color:white}
  .打印台 .按钮组{margin:0;grid-template-columns:repeat(2,1fr)}
  .打印台 .弹窗按钮{font-size:14px}
  .打印台 .弹窗按钮::before{display:none}
- .动画框{width:min(96vw,calc((100svh - 100px)*1.7777))}
- .动画视频{max-width:100%;max-height:calc(100svh - 100px)}
- #播放提示{min-height:0}
  .扫码卡{width:min(94vw,680px);display:grid;grid-template-columns:40% minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:14px;padding:16px 20px}
  .码图{grid-row:1/5;grid-column:1;width:min(100%,75svh);align-self:center;justify-self:center}
  .扫码标签{display:none}
@@ -848,7 +839,7 @@ nav a:hover,nav button:hover{color:white}
  .打印台 .弹窗按钮{letter-spacing:0;font-size:13px;min-width:0;padding:4px}
 }
 @media(max-width:360px){.扫码按钮组{gap:6px}.扫码按钮组 .弹窗按钮{font-size:13px;padding:6px}.状态牌{font-size:13px}}
-@media print{#舞台区,.人物动画,.弹窗{display:none!important}}
+@media print{#舞台区,.弹窗{display:none!important}}
 </style>
 </head>
 <body>
@@ -866,7 +857,7 @@ nav a:hover,nav button:hover{color:white}
 
   
   <div class="待机" id="待机" aria-hidden="true">
-    <video class="待机视频" id="待机视频" muted loop playsinline webkit-playsinline preload="auto"></video>
+    <video class="待机视频" id="待机视频" muted loop playsinline webkit-playsinline x5-playsinline preload="auto"></video>
   </div>
 
   
@@ -897,12 +888,6 @@ nav a:hover,nav button:hover{color:white}
 </div>
 
 <noscript>请在浏览器中启用 JavaScript 来抽取语签，或<a href="../">直接浏览试读书目</a>。</noscript>
-</div>
-<div class="人物动画" id="人物动画" role="dialog" aria-modal="true" hidden>
- <div class="动画框">
-   <video class="动画视频" id="人物视频" playsinline webkit-playsinline preload="none" aria-label="书灵信使动画"></video>
-   <p id="播放提示" role="status"></p>
- </div>
 </div>
 <div class="弹窗" id="扫码弹窗" hidden role="dialog" aria-modal="true" aria-labelledby="扫码标题">
   <div class="扫码卡">
@@ -960,13 +945,13 @@ nav a:hover,nav button:hover{color:white}
 'use strict';
 const books=[{"id":"q01","title":"《受戒》","image":"q01","box":[0.0245,0.0351,0.0893,0.134]},{"id":"q02","title":"《德米安》","image":"q02","box":[0.0207,0.0343,0.0835,0.1252]},{"id":"moon","title":"《月亮和六便士》","image":"q03","box":[0.025,0.0367,0.0893,0.134]},{"id":"q04","title":"《暴风雨》","image":"q04","box":[0.0234,0.0335,0.0744,0.1108]},{"id":"q05","title":"《云边有个小卖部》","image":"q05","box":[0.0234,0.0383,0.0893,0.134]},{"id":"q06","title":"《颂歌》","image":"q06","box":[0.0239,0.0375,0.0893,0.134]},{"id":"ditan","title":"《我与地坛》","image":"q07","box":[0.0255,0.0375,0.0893,0.134]},{"id":"q08","title":"《米开朗基罗传》","image":"q08","box":[0.0229,0.0391,0.0893,0.134]},{"id":"q09","title":"《长安的荔枝》","image":"q09","box":[0.0234,0.0375,0.0893,0.134]},{"id":"oldman","title":"《老人与海》","image":"q10","box":[0.0229,0.0343,0.0867,0.13]},{"id":"q11","title":"《山茶文具店》","image":"q11","box":[0.0239,0.0359,0.0893,0.134]},{"id":"q12","title":"《星光下的灵魂》","image":"q12","box":[0.0245,0.0367,0.0893,0.134]},{"id":"q13","title":"《百年孤独》","image":"q13","box":[0.0223,0.0335,0.0776,0.1172]},{"id":"q14","title":"《文学回忆录》","image":"q14","box":[0.0223,0.0359,0.0893,0.134]},{"id":"q15","title":"《平凡的世界》","image":"q15","box":[0.0239,0.0351,0.0893,0.134]},{"id":"q16","title":"《被讨厌的勇气》","image":"q16","box":[0.0271,0.0343,0.0803,0.1204]},{"id":"q17","title":"《明朝那些事儿》","image":"q17","box":[0.0207,0.0343,0.0893,0.134]},{"id":"q18","title":"《飘》","image":"q18","box":[0.0245,0.0391,0.0893,0.134]},{"id":"q19","title":"《山月记》","image":"q19","box":[0.026,0.0383,0.0893,0.134]},{"id":"q20","title":"《水问》","image":"q20","box":[0.0207,0.0463,0.0893,0.134]},{"id":"q21","title":"《局外人》","image":"q21","box":[0.0255,0.0375,0.0893,0.1324]},{"id":"huozhe","title":"《活着》","image":"q22","box":[0.0234,0.0351,0.0861,0.1292]},{"id":"q23","title":"《人间草木》","image":"q23","box":[0.0239,0.0351,0.0893,0.134]},{"id":"q24","title":"《一句顶一万句》","image":"q24","box":[0.026,0.0367,0.0893,0.134]},{"id":"q25","title":"《夜晚的潜水艇》","image":"q25","box":[0.0223,0.0351,0.084,0.1268]},{"id":"q26","title":"《沉思录》","image":"q26","box":[0.025,0.0311,0.0819,0.1236]},{"id":"q27","title":"《基督山伯爵》","image":"q27","box":[0.025,0.0391,0.0893,0.134]},{"id":"q28","title":"《天行者》","image":"q28","box":[0.025,0.0375,0.0893,0.134]},{"id":"q29","title":"《咸的玩笑》","image":"q29","box":[0.0239,0.0423,0.0893,0.134]},{"id":"aletai","title":"《我的阿勒泰》","image":"q30","box":[0.0223,0.0359,0.0808,0.1212]},{"id":"q31","title":"《杀死一只知更鸟》","image":"q31","box":[0.0223,0.0343,0.0893,0.134]},{"id":"q32","title":"《黄金时代》","image":"q32","box":[0.0218,0.0311,0.0808,0.1212]},{"id":"q33","title":"《狼图腾》","image":"q33","box":[0.0245,0.0343,0.0819,0.1228]},{"id":"q34","title":"《白夜行》","image":"q34","box":[0.0276,0.0415,0.0771,0.1156]},{"id":"q35","title":"《飞鸟集》","image":"q35","box":[0.0239,0.0343,0.0797,0.1204]},{"id":"q36","title":"《双城记》","image":"q36","box":[0.0223,0.0359,0.0893,0.134]},{"id":"q37","title":"《了不起的盖茨比》","image":"q37","box":[0.0229,0.0335,0.0893,0.134]},{"id":"q38","title":"《一千零一夜》","image":"q38","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q39","title":"《哈利·波特》","image":"q39","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q40","title":"《宝葫芦的秘密》","image":"q40","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q41","title":"《小狗钱钱》","image":"q41","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q42","title":"《小王子》","image":"q42","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q43","title":"《木偶奇遇记》","image":"q43","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q44","title":"《海底两万里》","image":"q44","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q45","title":"《爱的教育》","image":"q45","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q46","title":"《狐狸列那的故事》","image":"q46","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q47","title":"《狼王梦》","image":"q47","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q48","title":"《皮皮鲁总动员》","image":"q48","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q49","title":"《笑猫日记》","image":"q49","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q50","title":"《草房子》","image":"q50","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q51","title":"《西游记》","image":"q51","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q52","title":"《记忆传授人》","image":"q52","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q53","title":"《鲁滨逊漂流记》","image":"q53","box":[0.0303,0.0463,0.0792,0.1156]}];
 const $=id=>document.getElementById(id), root=$('舞台区'), card=$('弹窗'), qr=$('扫码弹窗');
-const movie=$('人物动画'), video=$('人物视频'), idle=$('待机视频'), art=$('卡面图');
+const 待机盒=$('待机'), idle=$('待机视频'), art=$('卡面图');
 const 减少动画=matchMedia('(prefers-reduced-motion: reduce)').matches, 浮尘盒=$('浮尘');
 const lights=Array.from(document.querySelectorAll('.窗灯')), names=Array.from(document.querySelectorAll('.人物名牌'));
 const cast=['libai','vangogh','daiyu','luxun'];
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,减少动画?Math.min(ms,60):ms));
 const drawIndex=n=>Math.floor(Math.random()*n);
-let bag=[], current=null, busy=false, finishClip=null;
+let bag=[], current=null, busy=false;
 function 创建浮尘() {
   if (减少动画) return;
 
@@ -988,6 +973,63 @@ function 创建浮尘() {
   }
 }
 创建浮尘();
+
+/* ===== 待机动画：手机端（含微信内置浏览器 / iOS 低电量模式）也能自动播放 ===== */
+(function 启动待机(){
+  if(减少动画)return;
+  let 已播=false, 计时器=0, 轮次=0;
+  const 手势事件=['pointerdown','touchstart','touchend','click','keydown','scroll','wheel'];
+  function 就绪(){return 已播&&!idle.paused}
+  function 标记(开){待机盒.classList.toggle('就绪',开)}
+  function 解除手势(){手势事件.forEach(t=>window.removeEventListener(t,手势,true))}
+  function 试播(){
+    if(document.hidden||就绪())return;
+    if(!idle.getAttribute('src')){
+      idle.src='assets/video/daiji.mp4';
+      idle.load();
+    }
+    let p;
+    try{p=idle.play()}catch(err){p=null}
+    if(p&&p.catch)p.catch(()=>{/* 被自动播放策略拦截：等手势 / 微信桥就绪 / 回到前台再试 */});
+  }
+  function 稍后试(ms){
+    clearTimeout(计时器);
+    计时器=setTimeout(试播,ms);
+  }
+  function 手势(){试播();if(就绪())解除手势()}
+  手势事件.forEach(t=>window.addEventListener(t,手势,{capture:true,passive:true}));
+  idle.addEventListener('playing',()=>{
+    已播=true;标记(true);
+    if(就绪())解除手势();
+  });
+  idle.addEventListener('canplay',试播);
+  idle.addEventListener('loadeddata',试播);
+  idle.addEventListener('error',()=>{
+    已播=false;标记(false);
+    try{idle.removeAttribute('src');idle.load()}catch(err){}
+    稍后试(5000);
+  });
+  idle.addEventListener('stalled',()=>稍后试(1500));
+  idle.addEventListener('pause',()=>{if(!document.hidden)稍后试(900)});
+  // 微信 X5 内核：桥接就绪后再触发一次播放
+  function 微信桥(){try{window.WeixinJSBridge.invoke('getNetworkType',{},()=>{试播();稍后试(500)})}catch(err){}}
+  document.addEventListener('WeixinJSBridgeReady',()=>{试播();稍后试(500);微信桥()},false);
+  if(window.WeixinJSBridge)微信桥();
+  window.addEventListener('pageshow',()=>稍后试(200));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)试播();else clearTimeout(计时器)});
+  window.addEventListener('online',()=>稍后试(300));
+  // 开头十几秒兜底重试，一旦解锁/缓冲好立刻播放
+  (function 轮询(){
+    if(就绪()||轮次>=8)return;
+    轮次++;
+    试播();
+    setTimeout(轮询,1200+轮次*700);
+  })();
+  idle.muted=true;idle.defaultMuted=true;idle.loop=true;
+  idle.setAttribute('playsinline','');idle.setAttribute('webkit-playsinline','');
+  idle.preload='auto';
+  试播();
+})();
 
 function notify(text,state=''){
   $('状态字').textContent=text;
@@ -1078,48 +1120,6 @@ function closeCard(){
   root.inert=false;
   $('查看按钮').focus({preventScroll:true});
 }
-function playClip(i){
-  return new Promise(resolve=>{
-    let closed=false, timer;
-    function finish(){
-      if(closed)return;
-      closed=true;clearTimeout(timer);
-      finishClip=null;
-      video.onplaying=video.onended=video.onerror=video.ontimeupdate=video.onwaiting=video.onpause=null;
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      toggle(movie,false);
-      resolve();
-    }
-    function timeout(ms=15000){
-      clearTimeout(timer);
-      timer=setTimeout(finish,ms);
-    }
-    finishClip=finish;
-    $('播放提示').textContent='正在加载动画…';
-    video.muted=true;
-    toggle(movie,true);
-    video.onended=finish;
-    video.onerror=finish;
-    video.onplaying=()=>{$('播放提示').textContent='';timeout()};
-    video.ontimeupdate=()=>{if(!video.paused)timeout()};
-    video.onwaiting=()=>{$('播放提示').textContent='正在缓冲…';timeout()};
-    video.onpause=()=>{if(!video.ended&&!closed)timeout(30000)};
-    async function play(){
-      try{
-        await video.play();
-      }catch(error){
-        if(closed)return;
-        if(error.name!=='NotAllowedError'&&error.name!=='AbortError'){finish();return}
-        if(!video.muted){video.muted=true;play();return}
-        $('播放提示').textContent='动画即将开始，也可稍后再抽。';
-        timeout(30000);
-      }
-    }
-    timeout();play();
-  });
-}
 async function draw(){
   if(busy)return;
   busy=true;
@@ -1127,18 +1127,12 @@ async function draw(){
   $('抽取按钮').hidden=false;
   $('抽取按钮').disabled=true;
   $('三按钮').hidden=true;
-  idle.pause();$('待机').hidden=true;
-  idle.removeAttribute('src');idle.load();
   lights.forEach(l=>l.classList.remove('闪','锁定','金环'));
   names.forEach(n=>n.classList.remove('亮'));
   notify('正在为你寻觅今日语签…','忙');
   current=nextBook();
   fill(current);
   const i=drawIndex(cast.length);
-  video.preload='auto';
-  video.poster='assets/video/'+cast[i]+'.jpg';
-  video.src='assets/video/'+cast[i]+'.mp4';
-  video.load();
   for(let turn=0;turn<5+i;turn++){
     const lamp=lights[turn%4];
     lamp.classList.remove('闪');void lamp.offsetWidth;lamp.classList.add('闪');
@@ -1148,11 +1142,9 @@ async function draw(){
   lights[i].classList.add('锁定','金环');
   names[i].classList.add('亮');
   notify('书灵信使 · '+names[i].textContent+' 应邀而来','忙');
-  root.inert=true;
-  await delay(520);
-  await playClip(i);
+  await delay(760);
   lights[i].classList.remove('金环');void lights[i].offsetWidth;lights[i].classList.add('金环');
-  await delay(700);
+  await delay(720);
   if(!art.complete&&art.decode)await Promise.race([art.decode().catch(()=>{}),delay(1600)]);
   notify('你抽中了'+current.title,'就绪');
   $('抽取按钮').hidden=true;
@@ -1189,8 +1181,7 @@ card.onclick=event=>{if(event.target===card)closeCard()};
 qr.onclick=event=>{if(event.target===qr)closeQR()};
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
-  if(finishClip)finishClip();
-  else if(!qr.hidden)closeQR();
+  if(!qr.hidden)closeQR();
   else if(!card.hidden)closeCard();
 });
 if(document.fullscreenEnabled){
@@ -1199,23 +1190,6 @@ if(document.fullscreenEnabled){
     try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(err){}
   };
   document.addEventListener('fullscreenchange',()=>{control.textContent=document.fullscreenElement?'退出全屏':'全屏展示'});
-}
-if(!减少动画){
-  const 待机盒=$('待机');
-  const 显示待机=()=>{if(!current)待机盒.classList.add('就绪')};
-  idle.onloadeddata=显示待机;
-  idle.oncanplay=显示待机;
-  idle.onplaying=显示待机;
-  idle.onerror=()=>{待机盒.classList.remove('就绪')};
-  idle.muted=true;
-  idle.loop=true;
-  idle.src='assets/video/daiji.mp4';
-  const 尝试播放=()=>{
-    const p=idle.play();
-    if(p)p.catch(()=>{/* 自动播放被拦截时保留首帧，不隐藏待机画面 */});
-  };
-  尝试播放();
-  ['touchstart','pointerdown','click'].forEach(ev=>document.addEventListener(ev,尝试播放,{once:true,passive:true}));
 }
 })();
 </script>
