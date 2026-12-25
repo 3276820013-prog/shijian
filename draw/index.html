@@ -878,7 +878,7 @@ nav a:hover,nav button:hover{color:white}
 <div id="舞台区">
 <header class="顶栏">
  <h1 class="品牌"><img class="标题图" src="assets/brand-title.png" alt="一签书香，片刻有光"></h1>
- <nav><a href="../">试读书目</a><button id="全屏" hidden>全屏展示</button></nav>
+ <nav><button id="全屏" hidden>全屏展示</button></nav>
 </header>
 <main class="舞台" id="舞台" aria-label="图书馆书海语签互动舞台">
   <img class="场景图" src="assets/scene.jpg" alt="图书馆书阁场景">
@@ -919,7 +919,7 @@ nav a:hover,nav button:hover{color:white}
   </div>
 </div>
 
-<noscript>请在浏览器中启用 JavaScript 来抽取语签，或<a href="../">直接浏览试读书目</a>。</noscript>
+<noscript>请在浏览器中启用 JavaScript 来抽取语签。</noscript>
 </div>
 <div class="人物动画" id="人物动画" role="dialog" aria-modal="true" aria-label="书灵信使动画" tabindex="-1" hidden>
  <div class="动画框">
@@ -927,27 +927,6 @@ nav a:hover,nav button:hover{color:white}
    <p id="播放提示" role="status"></p>
  </div>
 </div>
-<div class="弹窗" id="扫码弹窗" hidden role="dialog" aria-modal="true" aria-labelledby="扫码标题">
-  <div class="扫码卡">
-    <button class="扫码关叉" id="扫码关叉" type="button" aria-label="关闭">×</button>
-    <span class="扫码标签">手机扫码试读</span>
-    <div class="扫码标题" id="扫码标题">《月亮和六便士》</div>
-    <div class="扫码副题" id="扫码副题">手机联网即可扫码试读，支持移动数据和 Wi-Fi</div>
-    <div class="码图" id="弹窗二维码框"></div>
-    <div class="地址行">
-      <div class="试读链接栏">
-        <label for="扫码地址框">试读链接</label>
-        <button type="button" id="复制链接按钮" aria-live="polite">复制链接</button>
-      </div>
-      <input class="地址输入框" id="扫码地址框" type="text" spellcheck="false" readonly>
-    </div>
-    <div class="扫码按钮组">
-      <a class="弹窗按钮 次要 扫码链接" id="扫码预览链接" href="../moon/">打开试读页</a>
-      <button class="弹窗按钮 暗底" id="扫码返回按钮" type="button">返回语签</button>
-    </div>
-  </div>
-</div>
-
 <div class="弹窗" id="弹窗" hidden role="dialog" aria-modal="true" aria-labelledby="书名">
   <div class="打印台" id="打印台">
     <button class="关闭叉" id="关闭叉" type="button" aria-label="关闭">×</button>
@@ -956,8 +935,6 @@ nav a:hover,nav button:hover{color:white}
       <div class="语签卡" id="语签卡">
         <div class="卡图框">
           <img class="卡图" id="卡面图" alt="馆藏书籍语签卡">
-          <div class="二维码贴层" id="二维码贴层" aria-hidden="true" hidden></div>
-          <button class="扫码热区" id="扫码热区" type="button" hidden title="点击放大二维码或复制试读链接" aria-label="放大扫码二维码"></button>
         </div>
         <div class="卡底部">
           <span class="书名" id="书名"></span>
@@ -969,8 +946,6 @@ nav a:hover,nav button:hover{color:white}
 
     <div id="图片状态" role="status" hidden></div>
     <div class="按钮组">
-      <a class="弹窗按钮" id="读书" href="../">立即试读</a>
-      <button class="弹窗按钮" id="放大码">扫码试读</button>
       <a class="弹窗按钮" id="保存按钮" download>保存图片</a>
       <button class="弹窗按钮" id="打印按钮">打印语签</button>
       <button class="弹窗按钮" id="卡再抽">再抽一次</button>
@@ -982,7 +957,7 @@ nav a:hover,nav button:hover{color:white}
 <script>(() => {
 'use strict';
 const books=[{"id":"q01","title":"《受戒》","image":"q01","box":[0.0245,0.0351,0.0893,0.134]},{"id":"q02","title":"《德米安》","image":"q02","box":[0.0207,0.0343,0.0835,0.1252]},{"id":"moon","title":"《月亮和六便士》","image":"q03","box":[0.025,0.0367,0.0893,0.134]},{"id":"q04","title":"《暴风雨》","image":"q04","box":[0.0234,0.0335,0.0744,0.1108]},{"id":"q05","title":"《云边有个小卖部》","image":"q05","box":[0.0234,0.0383,0.0893,0.134]},{"id":"q06","title":"《颂歌》","image":"q06","box":[0.0239,0.0375,0.0893,0.134]},{"id":"ditan","title":"《我与地坛》","image":"q07","box":[0.0255,0.0375,0.0893,0.134]},{"id":"q08","title":"《米开朗基罗传》","image":"q08","box":[0.0229,0.0391,0.0893,0.134]},{"id":"q09","title":"《长安的荔枝》","image":"q09","box":[0.0234,0.0375,0.0893,0.134]},{"id":"oldman","title":"《老人与海》","image":"q10","box":[0.0229,0.0343,0.0867,0.13]},{"id":"q11","title":"《山茶文具店》","image":"q11","box":[0.0239,0.0359,0.0893,0.134]},{"id":"q12","title":"《星光下的灵魂》","image":"q12","box":[0.0245,0.0367,0.0893,0.134]},{"id":"q13","title":"《百年孤独》","image":"q13","box":[0.0223,0.0335,0.0776,0.1172]},{"id":"q14","title":"《文学回忆录》","image":"q14","box":[0.0223,0.0359,0.0893,0.134]},{"id":"q15","title":"《平凡的世界》","image":"q15","box":[0.0239,0.0351,0.0893,0.134]},{"id":"q16","title":"《被讨厌的勇气》","image":"q16","box":[0.0271,0.0343,0.0803,0.1204]},{"id":"q17","title":"《明朝那些事儿》","image":"q17","box":[0.0207,0.0343,0.0893,0.134]},{"id":"q18","title":"《飘》","image":"q18","box":[0.0245,0.0391,0.0893,0.134]},{"id":"q19","title":"《山月记》","image":"q19","box":[0.026,0.0383,0.0893,0.134]},{"id":"q20","title":"《水问》","image":"q20","box":[0.0207,0.0463,0.0893,0.134]},{"id":"q21","title":"《局外人》","image":"q21","box":[0.0255,0.0375,0.0893,0.1324]},{"id":"huozhe","title":"《活着》","image":"q22","box":[0.0234,0.0351,0.0861,0.1292]},{"id":"q23","title":"《人间草木》","image":"q23","box":[0.0239,0.0351,0.0893,0.134]},{"id":"q24","title":"《一句顶一万句》","image":"q24","box":[0.026,0.0367,0.0893,0.134]},{"id":"q25","title":"《夜晚的潜水艇》","image":"q25","box":[0.0223,0.0351,0.084,0.1268]},{"id":"q26","title":"《沉思录》","image":"q26","box":[0.025,0.0311,0.0819,0.1236]},{"id":"q27","title":"《基督山伯爵》","image":"q27","box":[0.025,0.0391,0.0893,0.134]},{"id":"q28","title":"《天行者》","image":"q28","box":[0.025,0.0375,0.0893,0.134]},{"id":"q29","title":"《咸的玩笑》","image":"q29","box":[0.0239,0.0423,0.0893,0.134]},{"id":"aletai","title":"《我的阿勒泰》","image":"q30","box":[0.0223,0.0359,0.0808,0.1212]},{"id":"q31","title":"《杀死一只知更鸟》","image":"q31","box":[0.0223,0.0343,0.0893,0.134]},{"id":"q32","title":"《黄金时代》","image":"q32","box":[0.0218,0.0311,0.0808,0.1212]},{"id":"q33","title":"《狼图腾》","image":"q33","box":[0.0245,0.0343,0.0819,0.1228]},{"id":"q34","title":"《白夜行》","image":"q34","box":[0.0276,0.0415,0.0771,0.1156]},{"id":"q35","title":"《飞鸟集》","image":"q35","box":[0.0239,0.0343,0.0797,0.1204]},{"id":"q36","title":"《双城记》","image":"q36","box":[0.0223,0.0359,0.0893,0.134]},{"id":"q37","title":"《了不起的盖茨比》","image":"q37","box":[0.0229,0.0335,0.0893,0.134]},{"id":"q38","title":"《一千零一夜》","image":"q38","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q39","title":"《哈利·波特》","image":"q39","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q40","title":"《宝葫芦的秘密》","image":"q40","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q41","title":"《小狗钱钱》","image":"q41","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q42","title":"《小王子》","image":"q42","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q43","title":"《木偶奇遇记》","image":"q43","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q44","title":"《海底两万里》","image":"q44","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q45","title":"《爱的教育》","image":"q45","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q46","title":"《狐狸列那的故事》","image":"q46","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q47","title":"《狼王梦》","image":"q47","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q48","title":"《皮皮鲁总动员》","image":"q48","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q49","title":"《笑猫日记》","image":"q49","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q50","title":"《草房子》","image":"q50","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q51","title":"《西游记》","image":"q51","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q52","title":"《记忆传授人》","image":"q52","box":[0.0303,0.0463,0.0792,0.1156]},{"id":"q53","title":"《鲁滨逊漂流记》","image":"q53","box":[0.0303,0.0463,0.0792,0.1156]}];
-const $=id=>document.getElementById(id), root=$('舞台区'), card=$('弹窗'), qr=$('扫码弹窗');
+const $=id=>document.getElementById(id), root=$('舞台区'), card=$('弹窗');
 const 待机盒=$('待机'), idle=$('待机视频'), art=$('卡面图');
 const movie=$('人物动画'), video=$('人物视频');
 const 减少动画=matchMedia('(prefers-reduced-motion: reduce)').matches, 浮尘盒=$('浮尘');
@@ -1099,59 +1074,29 @@ function toggle(el,on){
   if(on)el.scrollTop=0;
 }
 function fill(book){
-  const url=new URL('../'+book.id+'/',location.href).href;
   const jpg='assets/qianyu/'+book.image+'.jpg';
-  const png='assets/qr/'+book.id+'.png';
-  const [left,top,width,height]=book.box;
   const preview='assets/preview/'+book.image+'.webp';
-  const state=$('图片状态'), stamp=$('二维码贴层');
+  const state=$('图片状态');
   state.hidden=false;
-  state.textContent='语签图片正在加载，已可打开试读。';
+  state.textContent='语签图片正在加载…';
   art.classList.add('加载中');
   art.fetchPriority='high';
-  $('扫码标题').textContent=$('书名').textContent=book.title;
-  $('读书').href=$('扫码预览链接').href=$('扫码地址框').value=url;
+  $('书名').textContent=book.title;
   $('保存按钮').download='馆藏语签-'+book.title.slice(1,-1)+'.jpg';
   $('保存按钮').href=jpg;
-  $('复制链接按钮').textContent='复制链接';
-  const hit=$('扫码热区');
-  hit.hidden=true;
-  Object.assign(hit.style,{left:(left-.013)*100+'%',top:(top-.016)*100+'%',width:(width+.026)*100+'%',height:(height+.032)*100+'%'});
-  const img=new Image();
-  img.alt=book.title+' 试读二维码';
-  img.src=png;
-  $('弹窗二维码框').replaceChildren(img);
-  const square=img.cloneNode();square.alt='';
-  stamp.hidden=true;
-  Object.assign(stamp.style,{left:(left+width/2)*100+'%',top:(top+height/2)*100+'%',width:width*100+'%'});
-  stamp.replaceChildren(square);
-  square.onload=()=>{stamp.hidden=false};
-  if(square.naturalWidth)stamp.hidden=false;
   art.alt=book.title+' 语签';
   art.onload=()=>{
     state.hidden=true;
     art.classList.remove('加载中');
-    hit.hidden=false;
     $('打印图').src=art.src;
   };
   art.onerror=()=>{
     if(art.src.endsWith('.webp')){art.src=jpg;return}
-    state.textContent='签图加载失败，点此重试，或直接点击「立即试读」。';
+    state.textContent='签图加载失败，点此重试。';
     state.hidden=false;
-    hit.hidden=true;
   };
   state.onclick=()=>{state.textContent='正在重新加载语签…';art.src=preview};
   art.src=preview;
-}
-function readQR(){
-  card.inert=true;
-  toggle(qr,true);
-  $('扫码关叉').focus({preventScroll:true});
-}
-function closeQR(){
-  toggle(qr,false);
-  card.inert=false;
-  $('放大码').focus({preventScroll:true});
 }
 function showCard(){
   if(!current)return;
@@ -1264,19 +1209,6 @@ async function draw(){
 $('抽取按钮').onclick=$('再抽按钮').onclick=$('卡再抽').onclick=draw;
 $('查看按钮').onclick=showCard;
 $('关闭叉').onclick=$('返回按钮').onclick=closeCard;
-$('扫码热区').onclick=$('放大码').onclick=readQR;
-$('扫码关叉').onclick=$('扫码返回按钮').onclick=closeQR;
-$('扫码地址框').onclick=function(){this.select()};
-$('复制链接按钮').onclick=async function(){
-  const field=$('扫码地址框');
-  try{await navigator.clipboard.writeText(field.value);this.textContent='已复制'}
-  catch(err){
-    field.focus();field.select();
-    let ok=false;
-    try{ok=document.execCommand('copy')}catch(ignore){}
-    this.textContent=ok?'已复制':'请手动复制';
-  }
-};
 $('打印按钮').onclick=async()=>{
   $('打印按钮').disabled=true;
   $('打印按钮').textContent='准备打印…';
@@ -1287,11 +1219,9 @@ $('打印按钮').onclick=async()=>{
   if($('打印图').naturalWidth&&!card.hidden)window.print();
 };
 card.onclick=event=>{if(event.target===card)closeCard()};
-qr.onclick=event=>{if(event.target===qr)closeQR()};
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
   if(finishClip)finishClip();
-  else if(!qr.hidden)closeQR();
   else if(!card.hidden)closeCard();
 });
 if(document.fullscreenEnabled){
