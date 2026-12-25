@@ -778,6 +778,11 @@ nav a:hover,nav button:hover{color:white}
 .出纸窗{width:100%;padding:0 4px 8px;margin:0}
 .语签卡{width:fit-content;max-width:100%;margin:auto;border-radius:8px}
 .卡图框{background-color:#fff}
+.二维码贴层{aspect-ratio:1;min-width:min(82px,10.5%);transform:translate(-50%,-50%);border-radius:0}
+.二维码贴层 img{display:block;width:100%;height:100%;image-rendering:pixelated}
+.卡图.加载中{visibility:hidden;width:720px;aspect-ratio:3/2}
+.卡图.加载中+.二维码贴层{visibility:hidden}
+.卡图框:has(.加载中){background:linear-gradient(130deg,#fffdf5,#f2e8d3)}
 .卡图{max-height:calc(100vh - 240px);max-height:max(152px,calc(100svh - 240px));max-width:100%;width:auto;height:auto}
 .卡底部{margin-top:6px;padding-top:6px}
 .书名{font-size:1rem}
@@ -1031,29 +1036,45 @@ function fill(book){
   const jpg='assets/qianyu/'+book.image+'.jpg';
   const png='assets/qr/'+book.id+'.png';
   const [left,top,width,height]=book.box;
-  $('图片状态').hidden=true;
+  const preview='assets/preview/'+book.image+'.webp';
+  const state=$('图片状态'), stamp=$('二维码贴层');
+  state.hidden=false;
+  state.textContent='语签图片正在加载，已可打开试读。';
+  art.classList.add('加载中');
+  art.fetchPriority='high';
   $('扫码标题').textContent=$('书名').textContent=book.title;
   $('读书').href=$('扫码预览链接').href=$('扫码地址框').value=url;
   $('保存按钮').download='馆藏语签-'+book.title.slice(1,-1)+'.jpg';
   $('保存按钮').href=jpg;
   $('复制链接按钮').textContent='复制链接';
   const hit=$('扫码热区');
-  hit.hidden=false;
+  hit.hidden=true;
   Object.assign(hit.style,{left:(left-.013)*100+'%',top:(top-.016)*100+'%',width:(width+.026)*100+'%',height:(height+.032)*100+'%'});
   const img=new Image();
   img.alt=book.title+' 试读二维码';
   img.src=png;
   $('弹窗二维码框').replaceChildren(img);
+  const square=img.cloneNode();square.alt='';
+  stamp.hidden=true;
+  Object.assign(stamp.style,{left:(left+width/2)*100+'%',top:(top+height/2)*100+'%',width:width*100+'%'});
+  stamp.replaceChildren(square);
+  square.onload=()=>{stamp.hidden=false};
+  if(square.naturalWidth)stamp.hidden=false;
   art.alt=book.title+' 语签';
-  art.onload=()=>{$('图片状态').hidden=true;hit.hidden=false};
+  art.onload=()=>{
+    state.hidden=true;
+    art.classList.remove('加载中');
+    hit.hidden=false;
+    $('打印图').src=art.src;
+  };
   art.onerror=()=>{
-    $('图片状态').textContent='签图加载失败，点此重试，或直接点击「立即试读」。';
-    $('图片状态').hidden=false;
+    if(art.src.endsWith('.webp')){art.src=jpg;return}
+    state.textContent='签图加载失败，点此重试，或直接点击「立即试读」。';
+    state.hidden=false;
     hit.hidden=true;
   };
-  $('图片状态').onclick=()=>{art.src=jpg};
-  art.src=jpg;
-  $('打印图').src=jpg;
+  state.onclick=()=>{state.textContent='正在重新加载语签…';art.src=preview};
+  art.src=preview;
 }
 function readQR(){
   card.inert=true;
@@ -1169,6 +1190,7 @@ async function draw(){
   await playClip(i);
   lights[i].classList.remove('金环');void lights[i].offsetWidth;lights[i].classList.add('金环');
   await delay(700);
+  if(!art.complete&&art.decode)await Promise.race([art.decode().catch(()=>{}),delay(1600)]);
   notify('你抽中了'+current.title,'就绪');
   $('抽取按钮').hidden=true;
   $('三按钮').hidden=false;
@@ -1193,8 +1215,13 @@ $('复制链接按钮').onclick=async function(){
   }
 };
 $('打印按钮').onclick=async()=>{
+  $('打印按钮').disabled=true;
+  $('打印按钮').textContent='准备打印…';
+  $('打印图').src=$('保存按钮').href;
   try{await $('打印图').decode()}catch(err){}
-  if($('打印图').naturalWidth)window.print();
+  $('打印按钮').disabled=false;
+  $('打印按钮').textContent='打印语签';
+  if($('打印图').naturalWidth&&!card.hidden)window.print();
 };
 card.onclick=event=>{if(event.target===card)closeCard()};
 qr.onclick=event=>{if(event.target===qr)closeQR()};
